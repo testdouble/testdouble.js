@@ -6,21 +6,24 @@ const MAX_GETTER_DEPTH = 3
 let getterDepth = 0
 
 export default (target, props, visitor, original) => {
-  Object.defineProperties(target, _.transform(props, (acc, descriptor, name) => {
+  const descriptors = {}
+  Reflect.ownKeys(props).forEach(name => {
+    const descriptor = props[name]
     if (propOnTargetAndNotWritable(target, name, descriptor)) {
       if (name === 'prototype') {
         // Functions' prototype is not configurable but is assignable:
         target.prototype = valueFor(name, descriptor, original, visitor)
       }
     } else {
-      acc[name] = {
+      descriptors[name] = {
         configurable: true,
         writable: true,
         value: valueFor(name, descriptor, original, visitor),
         enumerable: descriptor.enumerable
       }
     }
-  }))
+  })
+  Object.defineProperties(target, descriptors)
 }
 
 const propOnTargetAndNotWritable = (target, name, originalDescriptor) => {
