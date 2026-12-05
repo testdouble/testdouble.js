@@ -367,15 +367,15 @@ Use `td.when(...).thenReturn(...)` to set a result and `td.verify(...)` to
 check an interaction. For example:
 
 ```javascript
-const assert = require('node:assert/strict')
 const td = require('testdouble')
 
+const findEmail = td.func('findEmail')
 const send = td.func('send')
-const notify = user => send(user.email)
+const notify = user => send(findEmail(user.id))
 
 try {
-  td.when(send('a@example.test')).thenReturn('queued')
-  assert.equal(notify({ email: 'a@example.test' }), 'queued')
+  td.when(findEmail(7)).thenReturn('a@example.test')
+  notify({ id: 7 })
   td.verify(send('a@example.test'), { times: 1 })
 } finally {
   td.reset()
