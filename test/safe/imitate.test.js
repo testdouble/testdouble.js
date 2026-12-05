@@ -36,6 +36,21 @@ module.exports = {
     // errors are a special case, but what we care most about is the message:
     assert._isEqual(td.imitate(new Error('foo')).message, 'foo')
   },
+  'imitates overrides of Object.prototype methods' () {
+    class Source {
+      valueOf () { return 42 }
+    }
+    const source = new Source()
+    source.toString = () => 'original'
+
+    const fake = td.imitate(source)
+    assert.strictEqual(td.explain(fake.toString).isTestDouble, true)
+    assert.strictEqual(td.explain(fake.valueOf).isTestDouble, true)
+    td.when(fake.toString()).thenReturn('stubbed')
+    td.when(fake.valueOf()).thenReturn(12)
+    assert.strictEqual(fake.toString(), 'stubbed')
+    assert.strictEqual(fake.valueOf(), 12)
+  },
   'skips encountered objects' () {
     const foo = { a: 1, b: 2 }
     const bar = { c: 3, foo }
