@@ -14,5 +14,10 @@ export default () => {
       }
     })
   }
+  Object.defineProperty(captor.capture, 'toString', {
+    value: () => 'captor.capture()',
+    writable: true,
+    configurable: true
+  })
   return captor
 }

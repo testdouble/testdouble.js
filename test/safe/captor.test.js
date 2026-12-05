@@ -35,6 +35,13 @@ module.exports = {
     assert._isEqual(captor.value, 'SHIRTS!')
     assert._isEqual(captor.values, ['SHIRTS!'])
   },
+  'shows the capture callback by name in a failed verification' () {
+    testDouble(captor.capture)
+
+    assert.throws(() => {
+      td.verify(testDouble('a different argument'))
+    }, /called with `\(captor\.capture\(\)\)`/)
+  },
   'when verifying multiple' () {
     testDouble('SHIRTS!')
     testDouble('SHIRTS AGAIN!')
