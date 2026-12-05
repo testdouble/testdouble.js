@@ -10,7 +10,8 @@ export default _.tap(() => {
   quibble.reset()
   _.each(onResetHandlers, (resetHandler) =>
     resetHandler())
-  _.each(onNextResetHandlers, (resetHandler) =>
+  // Undo the newest replacement first so repeated replacements restore the original.
+  _.each(onNextResetHandlers.slice().reverse(), (resetHandler) =>
     resetHandler())
   onNextResetHandlers = []
 }, (reset) => {
