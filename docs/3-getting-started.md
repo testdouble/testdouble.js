@@ -355,6 +355,37 @@ Further reading that documents the features shown off in this tutorial include:
 * [Stubbing responses with `when()`](5-stubbing-results.md)
 * [Verifying invocations with `verify()`](6-verifying-invocations.md)
 
+## Coming from Sinon?
+
+Sinon’s `spy(obj, 'method')` can wrap an existing method, record calls, and
+run the original implementation. A function created with `td.func()` is a
+replacement, not a call-through wrapper. Pass it to the unit under test (as
+below) or [replace the dependency](7-replacing-dependencies.md) when you cannot
+pass it directly. Calls to the fake will not execute the real dependency.
+
+Use `td.when(...).thenReturn(...)` to set a result and `td.verify(...)` to
+check an interaction. For example:
+
+```javascript
+const assert = require('node:assert/strict')
+const td = require('testdouble')
+
+const send = td.func('send')
+const notify = user => send(user.email)
+
+try {
+  td.when(send('a@example.test')).thenReturn('queued')
+  assert.equal(notify({ email: 'a@example.test' }), 'queued')
+  td.verify(send('a@example.test'), { times: 1 })
+} finally {
+  td.reset()
+}
+```
+
+In a test runner, put `td.reset()` in your per-test teardown. If the goal is
+to exercise the real implementation, keep that dependency real and assert on
+its observable effect instead of replacing it with `td.func()`.
+
 ***
 Previous: [Purpose](2-howto-purpose.md#purpose)
 Next: [Creating Test Doubles](4-creating-test-doubles.md#creating-test-doubles)
