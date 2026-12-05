@@ -5,7 +5,8 @@ export default function gatherProps (thing) {
   const props = {}
   while (isFakeable(thing) && !isNativePrototype(thing)) {
     Object.getOwnPropertyNames(thing).forEach((propName) => {
-      if (!props[propName] && propName !== 'constructor') {
+      if (propName === 'constructor' || propName === '__proto__') return
+      if (!Object.prototype.hasOwnProperty.call(props, propName)) {
         props[propName] = Object.getOwnPropertyDescriptor(thing, propName)
       }
     })
