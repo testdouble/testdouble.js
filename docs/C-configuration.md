@@ -8,10 +8,13 @@ global configuration options, documented with their defaults below:
 ```js
 td.config({
   ignoreWarnings: false, // set to true to squelch generated console warnings
-  promiseConstructor: Promise // defaults to native Promise (if available)
+  promiseConstructor: Promise, // defaults to native Promise (if available)
   suppressErrors: false // set to true to no longer throw API errors
 })
 ```
+
+Call `td.config()` with no arguments to read the current settings. An update also
+returns the resulting settings.
 
 Note that this config is persisted, so under normal circumstances, setting any
 configuration property will hold for the duration of the entire test suite. If
