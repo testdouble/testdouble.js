@@ -94,15 +94,15 @@ export interface WhenConfig {
 // ----------------------------------------------------------------------------
 
 /**
- * Update the configuration. Configuration will perist through the lifetime of
- * of the entire test. If you need to change a configuration property for a
+ * Read the current configuration, optionally updating it first.
+ * Configuration persists for the lifetime of the entire test suite. If you need to change a configuration property for a
  * single test, you'll need to manage undoing the change yourself (e.g. in
  * beforeEach and afterEach hooks).
  *
  * @export
  * @param {TestdoubleConfig} config
  */
-export function config(config: TestdoubleConfig): void;
+export function config(config?: TestdoubleConfig): TestdoubleConfig;
 
 /**
  * Reset the state.

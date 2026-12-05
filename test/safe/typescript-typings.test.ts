@@ -22,6 +22,17 @@ function sum (first: number, second: number): number {
 }
 
 export = {
+  'read and update the configuration' () {
+    const original: td.TestdoubleConfig = { ...td.config() }
+
+    try {
+      const updated: td.TestdoubleConfig = td.config({ ignoreWarnings: true })
+      assert.strictEqual(updated.ignoreWarnings, true)
+      assert.strictEqual(td.config().ignoreWarnings, true)
+    } finally {
+      td.config(original)
+    }
+  },
   'play with some typescript' () {
     const dog = td.constructor(Dog)
     td.when(dog.prototype.bark()).thenReturn('woof!')
