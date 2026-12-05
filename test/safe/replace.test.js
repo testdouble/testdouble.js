@@ -22,6 +22,32 @@ module.exports = {
       assert._isEqual(td.explain(double).isTestDouble, false)
       assert._isEqual(dependency.honk(), 'og honk')
     },
+    'Restoring an original method after multiple property replacements' () {
+      const original = dependency.honk
+
+      const first = td.replace(dependency, 'honk')
+      const second = td.replace(dependency, 'honk', () => 'second fake')
+      assert.notStrictEqual(first, second)
+      assert.strictEqual(dependency.honk, second)
+
+      td.reset()
+      assert.strictEqual(dependency.honk, original)
+    },
+    'Restoring an own getter after multiple property replacements' () {
+      Object.defineProperty(dependency, 'beep', {
+        configurable: true,
+        enumerable: true,
+        get: () => () => 'og beep'
+      })
+      const original = Object.getOwnPropertyDescriptor(dependency, 'beep')
+
+      td.replace(dependency, 'beep')
+      td.replace(dependency, 'beep')
+      td.reset()
+
+      assert.deepStrictEqual(Object.getOwnPropertyDescriptor(dependency, 'beep'), original)
+      assert.strictEqual(dependency.beep(), 'og beep')
+    },
     'Replacing a constructor function' () {
       const fakeConstructor = td.replace(dependency, 'ThingConstructor')
 
