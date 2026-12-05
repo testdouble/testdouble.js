@@ -139,6 +139,25 @@ module.exports = {
       })
       doesntMatch(td.matchers.contains(/abc/), ['foo', 'bar'])
     },
+    'matches repeated stub calls with the same global regexp' () {
+      const pattern = /abc/g
+      const fake = td.func()
+      td.when(fake(td.matchers.contains(pattern))).thenReturn('matched')
+
+      assert._isEqual(fake('abc'), 'matched')
+      assert._isEqual(fake('abc'), 'matched')
+      assert._isEqual(pattern.lastIndex, 0)
+    },
+    'preserves the sticky regexp starting index on success and failure' () {
+      const pattern = /abc/y
+      pattern.lastIndex = 1
+      const matcher = td.matchers.contains(pattern)
+
+      assert._isEqual(matcher.__matches('xabc'), true)
+      assert._isEqual(matcher.__matches('abc'), false)
+      assert._isEqual(matcher.__matches('xabc'), true)
+      assert._isEqual(pattern.lastIndex, 1)
+    },
     'objects' () {
       matches(td.matchers.contains({
         foo: 'bar',

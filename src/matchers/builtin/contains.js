@@ -25,7 +25,8 @@ const argumentContains = function (containing, actualArg) {
 const equalish = function (containing, actualArg) {
   if (_.isRegExp(containing)) {
     if (_.isString(actualArg)) {
-      return containing.test(actualArg)
+      const regexp = containing.global || containing.sticky ? _.clone(containing) : containing
+      return regexp.test(actualArg)
     } else if (_.isRegExp(actualArg)) {
       return containing.toString() === actualArg.toString()
     } else {
