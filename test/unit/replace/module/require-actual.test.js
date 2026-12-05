@@ -1,3 +1,4 @@
+import * as nodeAssert from 'node:assert/strict'
 import * as theredoc from 'theredoc'
 
 import subject from '../../../../src/replace/module/require-actual'
@@ -15,6 +16,12 @@ module.exports = {
     const isNumber = subject('is-number')
 
     assert._isEqual(isNumber(5), true)
+  },
+  'preserve a missing transitive dependency when the target resolves' () {
+    nodeAssert.throws(() => subject('./require-actual-broken.fixture'), {
+      code: 'MODULE_NOT_FOUND',
+      message: /Cannot find module '\.\/fixture-dependency-that-does-not-exist'/
+    })
   },
   'print a huge error when both fail' () {
     assert.throwsMessage(() => { subject('./lol/not/real') }, theredoc`
@@ -36,10 +43,10 @@ module.exports = {
       First, we tried to absolutify that path and require it, with:
         \`require('@@@real')\`
 
-      But requiring that absolute path threw this error:
+      But resolving that absolute path threw this error:
         "Cannot find module '@@@real'"
 
-      Next, we tried to require it as you specified it (in case it's the name of
+      Next, we tried to resolve it as you specified it (in case it's the name of
       a Node.js built-in or an npm package), with:
         \`require('./lol/not/real')\`
 

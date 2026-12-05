@@ -8,25 +8,30 @@ quibble.ignoreCallsFromThisFile()
 
 export default function requireActual (modulePath) {
   const absolutePath = quibble.absolutify(modulePath)
-  let absolutePathLoadError, moduleNameLoadError
+  let absolutePathResolutionError, moduleNameResolutionError, resolvedPath
 
   // 1. Try just following quibble's inferred absolute path
   try {
-    return require(absolutePath)
+    resolvedPath = require.resolve(absolutePath)
   } catch (e) {
-    absolutePathLoadError = e
+    absolutePathResolutionError = e
   }
 
-  // 2. Try requiring a built-in or npm module of the given `modulePath` name
+  // Once resolved, preserve errors thrown while evaluating the target.
+  if (resolvedPath) return require(resolvedPath)
+
+  // 2. Resolve a built-in or npm module of the given `modulePath` name
   try {
-    return require(require.resolve(modulePath, {
+    resolvedPath = require.resolve(modulePath, {
       paths: [
         path.join(process.cwd(), 'node_modules')
       ]
-    }))
+    })
   } catch (e) {
-    moduleNameLoadError = e
+    moduleNameResolutionError = e
   }
+
+  if (resolvedPath) return require(resolvedPath)
 
   // 3. Give up, print a fancy error
   log.error('td.replace', theredoc`
@@ -48,15 +53,15 @@ export default function requireActual (modulePath) {
     First, we tried to absolutify that path and require it, with:
       \`require('${absolutePath}')\`
 
-    But requiring that absolute path threw this error:
-      "${firstLineOf(absolutePathLoadError.message)}"
+    But resolving that absolute path threw this error:
+      "${firstLineOf(absolutePathResolutionError.message)}"
 
-    Next, we tried to require it as you specified it (in case it's the name of
+    Next, we tried to resolve it as you specified it (in case it's the name of
     a Node.js built-in or an npm package), with:
       \`require('${modulePath}')\`
 
     But that threw this error:
-      "${firstLineOf(moduleNameLoadError.message)}"
+      "${firstLineOf(moduleNameResolutionError.message)}"
 
     Make sure the path specified exists (either relative to the call-site or
     as an installed module). If any of the paths above seem to be internal to
