@@ -13,8 +13,9 @@ export default (original, target, overwriteChild) => {
       target.push(overwriteChild(item, `[${index}]`))
     )
   } else {
-    copyProps(target, gatherProps(original), (name, originalValue) =>
-      chainPrototype(original, target, name, originalValue,
-        overwriteChild(originalValue, `.${name}`)), original)
+    copyProps(target, gatherProps(original), (name, originalValue) => {
+      const path = typeof name === 'symbol' ? `[${String(name)}]` : `.${name}`
+      return chainPrototype(original, target, name, originalValue, overwriteChild(originalValue, path))
+    }, original)
   }
 }

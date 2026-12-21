@@ -89,6 +89,23 @@ module.exports = {
     assert._isEqual(td.explain(result.shirt).name, 'pants.shirt')
     assert._isEqual(td.explain(result.shirt.tie).name, 'pants.shirt.tie')
   },
+  'imitates own and inherited symbol methods with the same description' () {
+    const own = Symbol('read')
+    const inherited = Symbol('read')
+    class Reader {
+      [inherited] () {}
+    }
+    const original = new Reader()
+    original[own] = () => {}
+
+    const result = td.imitate(original)
+
+    assert.strictEqual(td.explain(result[own]).isTestDouble, true)
+    assert.strictEqual(td.explain(result[inherited]).isTestDouble, true)
+    assert.strictEqual(td.explain(result[own]).name, '[Symbol(read)]')
+    assert.notStrictEqual(result[own], result[inherited])
+    assert.strictEqual(Object.getOwnPropertyDescriptor(result, inherited).enumerable, false)
+  },
   'skips over generator functions, even their custom properties' () {
     // This is currently unsupported, expect to kill this test someday
     if (!ES_SUPPORT.GENERATORS) return
