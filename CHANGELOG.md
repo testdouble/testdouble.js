@@ -1,5 +1,26 @@
 # Change Log
 
+## 4.1.0
+
+* Fix `td.imitate()` leaving symbol-keyed methods on an object and its
+  prototypes pointing at the original implementation. Stubbing or calling
+  them on the imitation ran real code
+  [#296](https://github.com/testdouble/testdouble.js/issues/296)
+  [#553](https://github.com/testdouble/testdouble.js/pull/553)
+* **Behavior change:** non-generator symbol-keyed methods are now test doubles
+  too, including `Symbol.iterator` and `Symbol.asyncIterator`. Tests that
+  iterated an imitation relied on the leak and will now fail with an error like
+  `Result of the Symbol.iterator method is not an object` until the iterator
+  is stubbed. Stub a *fresh* iterator per call, so repeated loops still work:
+
+  ```js
+  td.when(fake[Symbol.iterator]())
+    .thenDo(() => ['stubbed'][Symbol.iterator]())
+
+  td.when(fake[Symbol.asyncIterator]())
+    .thenDo(() => (async function * () { yield 'stubbed' })())
+  ```
+
 ## 4.0.0
 
 * **Breaking change:** drop support for Node.js versions before 22, all of
