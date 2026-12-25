@@ -79,6 +79,42 @@ You can actually pass anything created by `td.func()`, `td.object()`,
 `td.constructor()` and `td.imitate()` to `td.explain()` and it will be
 recursively described, with all of the functions found explained in this format.
 
+## td.reset({ printReport: true })
+
+To print the state of every test double when resetting between tests, pass the
+`printReport` option to `td.reset()`. This can be useful in an `afterEach` hook
+when a test fails and you want to inspect unsatisfied stubbings and the arguments
+of each invocation. The report is printed through `console.warn` before any state
+is cleared.
+
+For example, given a named test double with one satisfied and one unsatisfied
+stubbing:
+
+``` javascript
+var myTestDouble = td.function('.someFunction')
+td.when(myTestDouble(5)).thenReturn(10)
+td.when(myTestDouble(7)).thenReturn(14)
+
+myTestDouble(7)
+
+td.reset({ printReport: true })
+```
+
+The report will include:
+
+``` text
+This test double `.someFunction` has 2 stubbings and 1 invocations.
+
+Stubbings:
+  - when called with `(5)` was never satisfied.
+  - when called with `(7)` was satisfied 1 time.
+
+Invocations:
+  - called with `(7)`.
+```
+
+Calling `td.reset()` without this option will not print a report.
+
 ***
 Previous: [Custom argument matchers](8-custom-matchers.md#custom-argument-matchers)
 Next: [Plugins](A-plugins.md#plugins)

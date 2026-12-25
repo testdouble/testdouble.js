@@ -1,6 +1,7 @@
-let quibble, store, subject
+let printReport, quibble, store, subject
 module.exports = {
   beforeEach: () => {
+    printReport = td.replace('../../src/report').default
     quibble = td.replace('quibble')
     store = td.replace('../../src/store').default
 
@@ -11,6 +12,22 @@ module.exports = {
 
     td.verify(store.reset())
     td.verify(quibble.reset())
+    assert.equal(td.explain(printReport).callCount, 0)
+  },
+  'printing a report before resetting': () => {
+    const order = []
+    td.when(printReport()).thenDo(() => order.push('report'))
+    td.when(store.reset()).thenDo(() => order.push('store'))
+
+    subject({ printReport: true })
+
+    assert.deepEqual(order, ['report', 'store'])
+    td.verify(quibble.reset())
+  },
+  'not printing a report when the option is false': () => {
+    subject({ printReport: false })
+
+    assert.equal(td.explain(printReport).callCount, 0)
   },
   'calling onReset on reset': () => {
     const resetHandler = td.function()
