@@ -75,6 +75,10 @@ export interface TestdoubleConfig {
   suppressErrors?: boolean;
 }
 
+export interface ResetConfig {
+  printReport?: boolean;
+}
+
 export interface VerificationConfig {
   ignoreExtraArgs?: boolean;
   times?: number;
@@ -107,9 +111,10 @@ export function config(config: TestdoubleConfig): void;
 /**
  * Reset the state.
  *
+ * @param {ResetConfig} config
  * @export
  */
-export function reset(): void;
+export function reset(config?: ResetConfig): void;
 
 /**
  * Takes a test double function as an argument and will describe the current

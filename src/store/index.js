@@ -13,6 +13,10 @@ const store = {
     resetListeners.forEach(func => func())
   },
 
+  forEach (func) {
+    globalStore.forEach(func)
+  },
+
   for (testDouble, createIfNew = true) {
     const entry = _.find(globalStore, e => testDouble === e.testDouble || testDouble === e.alias)
     if (entry) {

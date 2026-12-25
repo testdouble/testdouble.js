@@ -23,6 +23,8 @@ function sum (first: number, second: number): number {
 
 export = {
   'play with some typescript' () {
+    td.reset({ printReport: false })
+
     const dog = td.constructor(Dog)
     td.when(dog.prototype.bark()).thenReturn('woof!')
 
