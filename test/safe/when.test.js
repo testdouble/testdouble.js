@@ -271,6 +271,13 @@ module.exports = {
 
         assert._isEqual(result, 'pewpew')
       },
+      'requires an explicit undefined when it is part of the expected arguments' () {
+        td.when(testDouble('key', undefined), { ignoreExtraArgs: true }).thenReturn('matched')
+
+        assert._isEqual(testDouble('key'), undefined)
+        assert._isEqual(testDouble('key', undefined), 'matched')
+        assert._isEqual(testDouble('key', undefined, 'extra'), 'matched')
+      },
       'when an initial-arg-matters' () {
         td.when(testDouble('important'), {
           ignoreExtraArgs: true

@@ -12,7 +12,9 @@ export default (expectedArgs, actualArgs, config = {}) => {
 }
 
 const arityMismatch = (expectedArgs, actualArgs, config) =>
-  expectedArgs.length !== actualArgs.length && !config.ignoreExtraArgs
+  config.ignoreExtraArgs
+    ? expectedArgs.length > actualArgs.length
+    : expectedArgs.length !== actualArgs.length
 
 const equalsWithMatchers = (expectedArgs, actualArgs) =>
   _.every(expectedArgs, (expectedArg, key) =>
