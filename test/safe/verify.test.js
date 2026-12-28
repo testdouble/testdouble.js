@@ -204,6 +204,15 @@ module.exports = {
         ignoreExtraArgs: true
       })
     },
+    'ignoring extra arguments still requires an argument for each matcher' () {
+      testDouble('key')
+      testDouble('key', undefined, 'extra')
+
+      td.verify(testDouble('key', td.matchers.anything()), {
+        ignoreExtraArgs: true,
+        times: 1
+      })
+    },
     'number of times an invocation is satisfied': {
       '0 times, satisfied' () {
         td.verify(testDouble(), {
